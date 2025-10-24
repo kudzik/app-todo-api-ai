@@ -1,0 +1,288 @@
+# Wprowadzenie
+
+## 📝 Wprowadzenie do Agenta AI
+
+[app.todoist.com](https://app.todoist.com/)
+
+---
+
+### **Cel Aplikacji**
+
+* **Cel:** Zbudowanie agenta AI, który pełni rolę **agenta zarządzania zadaniami** (Todoist).
+* **Interfejs:** Aplikacja działa w **interfejsie wiersza poleceń (CLI)**, ale główną ideą jest pokazanie **podstawowej koncepcji i logiki** budowania agentów, niezależnie od późniejszego interfejsu (który może być zmieniony na interfejs webowy lub GUI).
+
+---
+
+### **Demonstracja Działania Aplikacji**
+
+Aplikacja jest już uruchomiona i pokazuje swoje możliwości:
+
+1. **Powitanie:** Po uruchomieniu, użytkownik otrzymuje powitanie informujące, że jest to **Agent Zarządzania Zadania Todoist**.
+2. **Dodawanie Zadań:** Użytkownik może dodawać nowe zadania, używając **języka naturalnego** (np. *„Dodaj mi zadanie utworzenia konta listy rzeczy do zrobienia”*).
+    * Agent **rozumie cel** i tworzy zadanie (*„Utwórz konto Todoist”*) w zewnętrznej aplikacji do zarządzania zadaniami **Todoist**.
+3. **Wyświetlanie Zadań:** Agent może **pokazać wszystkie zadania** (np. *„Chcę zobaczyć wszystkie zadania”*), prezentując je z podziałem na różne kategorie/projekty (np. Skrzynka Odbiorcza, Praca, Grupa FB).
+4. **Interakcja:** Użytkownik może **rozmawiać** z agentem na temat swoich zadań (dodawanie, pokazywanie, z możliwością dodawania kolejnych funkcji w przyszłości).
+
+---
+
+### **Kluczowa Koncepcja: Agent AI**
+
+**Agent AI** to aplikacja, która ma zintegrowany **LLM** (Large Language Model – Duży Model Językowy), taki jak Gemini, GPT lub inne.
+
+* **Rola LLM:**
+  * Umożliwia użytkownikowi **rozmowę** z aplikacją.
+  * Co ważniejsze, pozwala LLM na **wykonywanie funkcji** w programie.
+* **Działanie Agentury (Uzasadnianie):**
+    1. Użytkownik wysyła polecenie (np. *„Dodaj mi zadanie”*).
+    2. LLM **uzasadnia** (analizuje cel użytkownika).
+    3. Na podstawie uzasadnienia, LLM **wie, jaką funkcję wykonać** (np. znajduje funkcję `def add_task`).
+    4. LLM **uruchamia tę funkcję**, wykorzystując jej **docstring** (opis funkcji) do zrozumienia jej działania.
+    5. Wynik działania funkcji jest **wysyłany z powrotem do użytkownika**.
+
+**Podsumowując:** Agent AI jest jak **pomocnik** dla użytkowników, który za pomocą LLM rozumie ich język naturalny i potrafi **wykonywać określone czynności** (funkcje) na dany temat.
+
+---
+
+## 📝 Konfiguracja Środowiska dla Agenta AI
+
+---
+
+### **Cztery Kroki Konfiguracji**
+
+Celem było przygotowanie środowiska przed rozpoczęciem kodowania agenta AI. Wykonane zostały cztery główne kroki:
+
+1. **Utworzenie Projektu PyCharm:** Założenie nowego projektu (lub użycie innego IDE).
+2. **Instalacja Bibliotek:** Instalacja wymaganych pakietów za pomocą pliku `requirements.txt`.
+3. **Utworzenie Klucza API Todoist.**
+4. **Utworzenie Klucza API Gemini (Google).**
+
+---
+
+### **Szczegóły Wykonania**
+
+#### 1\. Instalacja Bibliotek
+
+* **Metoda:** Zamiast używać `pip install` dla każdej biblioteki z osobna, zastosowano plik **`requirements.txt`**.
+* **Procedura:**
+  * Pobrano plik `requirements.txt` i wklejono go do katalogu głównego projektu.
+  * W terminalu wykonano polecenie:
+
+```bash
+pip install -r requirements.txt
+```
+
+* **Cel `requirements.txt`:** Służy do przenoszenia wymagań bibliotecznych między różnymi środowiskami (np. od dewelopera do dewelopera lub na serwer).
+
+#### 2\. Konfiguracja Kluczy API
+
+Utworzono plik **`.env`** w katalogu głównym projektu, aby bezpiecznie przechowywać klucze API.
+
+* **Plik `.env`:** Jest to standardowa i bezpieczniejsza praktyka niż umieszczanie kluczy bezpośrednio w kodzie Pythona (np. w przyszłym `main.py`). Skrypt odczyta te klucze dynamicznie podczas uruchamiania.
+
+* **Todoist API Key**
+
+1. Zalogowano się do [Todoist](https://app.todoist.com/) (w przeglądarce lub aplikacji).
+2. Przejście do: `Profil` $\rightarrow$ `Ustawienia` $\rightarrow$ `Integracje` $\rightarrow$ `Deweloper`.
+3. Wygenerowano i skopiowano nowy klucz API.
+4. Dodano klucz do pliku `.env` w formacie:
+
+```text
+TODOIST_API_KEY=<skopiowany klucz>
+```
+
+*(Uwaga: bez spacji i cudzysłowów wokół wartości klucza).*
+
+* **Gemini API Key**
+
+1. Użyto linku z zasobów wykładu, aby przejść do strony Gemini API.
+2. Wybrano/utworzono projekt i wygenerowano klucz API.
+3. Dodano klucz do pliku `.env` w nowej linii w formacie:
+
+```text
+GEMINI_API_KEY=<skopiowany klucz>
+```
+
+  *(Uwaga: bez spacji i cudzysłowów wokół wartości klucza).*
+
+---
+
+## 📝 Inicjalizacja i Ładowanie Kluczy API
+
+---
+
+### **Cel**
+
+Przygotowanie pliku głównego skryptu (`main.py`) i bezpieczne załadowanie wcześniej skonfigurowanych kluczy API (Todoist i Gemini) z pliku `.env`.
+
+### **Kroki Wykonane w `main.py`**
+
+#### 1\. Utworzenie Pliku
+
+* Utworzono nowy plik Pythona o nazwie **`main.py`** w katalogu głównym projektu.
+
+#### 2\. Załadowanie Zmiennych Środowiskowych
+
+Aby uzyskać dostęp do kluczy API zapisanych w pliku `.env`, użyto biblioteki `dotenv`.
+
+* **Importy:**
+
+    ```python
+    from dotenv import load_dotenv
+    import os
+    ```
+
+* **Ładowanie Pliku `.env`:**
+
+    ```python
+    load_dotenv()
+    ```
+
+    Ta funkcja wczytuje zmienne z pliku `.env` do środowiska.
+
+#### 3\. Pobranie Kluczy API
+
+Użyto modułu `os` do odczytu zmiennych środowiskowych po ich załadowaniu.
+
+* **Pobranie Klucza Todoist:**
+
+    ```python
+    todoist_api_key = os.getenv("TODOIST_API_KEY")
+    ```
+
+    *Klucz ten jest niezbędny, aby nasz program (`main.py`) mógł komunikować się z aplikacją Todoist za pomocą API i zarządzać zadaniami (np. dodawać je).*
+* **Pobranie Klucza Gemini:**
+
+    ```python
+    gemini_api_key = os.getenv("GEMINI_API_KEY")
+    ```
+
+#### 4\. Weryfikacja
+
+Przeprowadzono testowe wyświetlenie kluczy, aby potwierdzić, że skrypt pomyślnie je odczytał.
+
+### **Podsumowanie Bezpieczeństwa**
+
+* Klucze API **nie są przechowywane bezpośrednio** w skrypcie Pythona (`main.py`).
+* Dzięki temu, w przypadku udostępniania kodu (np. na GitHub), **klucze API są bezpieczne**, ponieważ są ładowane dynamicznie z pliku `.env`, który nie jest dołączany do kodu źródłowego.
+
+---
+
+## 📝Podstawowa Konwersacyjna AI z LangChain
+
+---
+
+### **Cel**
+
+Stworzenie ogólnej, konwersacyjnej sztucznej inteligencji, która komunikuje się z modelem LLM (Gemini) za pomocą biblioteki **LangChain**, zanim zostanie wyspecjalizowana jako agent zarządzania zadaniami Todoist.
+
+### **Kluczowe Komponenty LangChain**
+
+Zainicjowano i zaimportowano następujące elementy z LangChain:
+
+* **`ChatGoogleGenerativeAI`** (z `langchain_google_genai`): Klasa do interakcji z modelem Gemini.
+* **`HumanMessage`**, **`AIMessage`** (z `langchain_core.messages`): Typy wiadomości używane w czacie.
+* **`StrOutputParser`** (z `langchain_core.output_parsers`): Służy do konwersji surowej odpowiedzi LLM na prosty ciąg znaków (`str`).
+* **`ChatPromptTemplate`** (z `langchain_core.prompts`): Szablon do konstruowania monitu (promptu) wysyłanego do LLM.
+
+---
+
+### **Implementacja Kodu w `main.py`**
+
+#### 1\. Inicjalizacja Modelu LLM
+
+Zainicjowano model **Gemini-2.5-flash** z ustawieniami dostosowanymi do aplikacji agenta:
+
+```python
+# Inicjalizacja modelu
+llm = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
+    google_api_key=gemini_api_key, # Załadowany z .env
+    temperature=0.3 # Niski poziom kreatywności (deterministyczny, dobry dla zadań)
+)
+```
+
+#### 2\. Definicja Monitów (Promptów)
+
+Użyto zmiennych, aby zdefiniować **monit systemowy** (instrukcja dla AI) i **wejście użytkownika** (pytanie/zadanie):
+
+* **Monit Systemowy (`system_prompt`):** Podstawowa instrukcja dla agenta (np. "Jesteś pomocnym asystentem. Pomożesz użytkownikowi w wykonywaniu zadań.").
+* **Monit Użytkownika (`user_input`):** Treść wiadomości od użytkownika (np. "Powiedz mi, jak najlepiej zarządzać swoim czasem.").
+
+#### 3\. Tworzenie Szablonu Monitu
+
+Zbudowano szablon monitu czatu, który łączy instrukcje systemowe i zapytanie użytkownika, zanim zostaną wysłane do LLM:
+
+```python
+prompt = ChatPromptTemplate.from_messages([
+    ("system", system_prompt),
+    ("user", "{user_input}") # dynamiczne pole do wstrzyknięcia wejścia
+])
+```
+
+#### 4\. Konstruowanie Łańcucha LangChain
+
+Utworzono **Łańcuch (Chain)**, który jest sekwencją operacji połączonych operatorem potoku (`|`).
+
+* **Sekwencja:** `prompt` $\rightarrow$ `llm` $\rightarrow$ `StrOutputParser`
+* **Definicja łańcucha:**
+
+    ```python
+    chain = prompt | llm | StrOutputParser()
+    ```
+
+#### 5\. Wywołanie Łańcucha
+
+Uruchomiono łańcuch, przekazując dane wejściowe w postaci słownika, gdzie klucz `{user_input}` jest mapowany na zmienną `user_input`:
+
+```python
+response = chain.invoke({"user_input": user_input})
+# Wynik (odpowiedź) jest drukowany.
+```
+
+### **Rezultat**
+
+Aplikacja poprawnie zainicjowała model i z powodzeniem przeprowadziła ogólną konwersację, uzyskując sensowną odpowiedź na zapytanie użytkownika. Jest to podstawa do dalszej specjalizacji agenta.
+
+---
+
+## 📝 Przejście z Chatbota na Agenta AI
+
+---
+
+### **Czym Różni Się Agent od Chatbota?**
+
+* **Chatbot:** Otrzymuje zapytanie użytkownika, łączy je z monitem systemowym i generuje odpowiedź werbalną (LLM czatuje).
+* **Agent AI:** Oprócz czatowania, potrafi **wykonywać określone funkcje (narzędzia)** w odpowiedzi na intencje użytkownika.
+
+### **Kroki Tworzenia Agenta w LangChain**
+
+Aby umożliwić LLM wykonywanie funkcji, zaimplementowano następujące kroki:
+
+#### 1. Definicja Narzędzia (Tool)
+
+* Utworzono funkcję Pythona (`add_task`).
+* Oznaczono ją **dekoratorem `@tool`** (zaimportowanym z `langchain.tools`), co czyni ją **narzędziem** w żargonie LangChain.
+* **Kluczowe:** Funkcja musi mieć **docstring** (komentarz w potrójnych cudzysłowach), który **wyjaśnia, co funkcja robi** i **kiedy powinna być użyta** (np. *„Dodaje nowe zadanie do listy zadań użytkownika. Użyj tego, gdy użytkownik chce dodać lub utworzyć zadanie.”*). Docstring jest niezbędny, aby LLM mógł **uzasadnić** i zdecydować, czy wywołać to narzędzie.
+
+#### 2. Rejestracja Narzędzi
+
+* Utworzono **listę `tools`** zawierającą wszystkie zarejestrowane funkcje (obecnie tylko `add_task`).
+
+#### 3. Zastąpienie Łańcucha Agentem
+
+Zamiast standardowego łańcucha (`chain = prompt | llm | parser`), użyto komponentów agenta:
+
+* **`create_openai_tools_agent`** (zaimportowany z `langchain.agents`): Funkcja do tworzenia agenta. Wymaga **LLM**, **listy narzędzi** (`tools`) i **szablonu monitu** (`prompt`).
+* Dodano specjalny symbol zastępczy do szablonu monitu: `("placeholder", agents_scratchpad)`. Jest to wymagane, aby agent mógł przechowywać **wiadomości pośrednie** (rozumowanie).
+* **`AgentExecutor`** (zaimportowany z `langchain.agents`): Klasa odpowiedzialna za uruchomienie agenta i zarządzanie jego procesem myślowym oraz wywołaniami narzędzi.
+  * Wymaga obiektu `agent` i listy `tools`.
+  * Ustawienie argumentu **`verbose=True`** spowodowało wyświetlanie pośredniego rozumowania agenta, pokazując jego kroki decyzyjne.
+
+#### 4. Wywołanie Agenta
+
+* Użyto metody **`agent_executor.invoke()`** do przekazania zapytania użytkownika.
+* **Testowanie:**
+  * **Zapytanie związane z narzędziem** (np. *„Dodaj mi zadanie zakupu mleka”*): Agent prawidłowo wywołał funkcję `add_task` (co potwierdził wydruk `Dodawanie zadania...`).
+  * **Zapytanie niezwiązane z narzędziem** (np. *„Jaki jest sens życia?”*): Agent odmówił wykonania funkcji i zamiast tego udzielił odpowiedzi werbalnej (np. *„Nie mogę odpowiedzieć na to pytanie”*), dowodząc, że jest **wyspecjalizowany** i wykonuje funkcje tylko w określonej domenie.
+
+---
