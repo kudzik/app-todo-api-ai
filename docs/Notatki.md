@@ -419,3 +419,68 @@ Aby agent mógł korzystać z historii, lista `history` musiała zostać włącz
     ```python
     response = agent_executor.invoke({"input": user_input, "history": history})
     ```
+
+---
+
+## 📝 Dodanie Funkcjonalności Wyświetlania Zadań (Narzędzie `show_tasks`)
+
+---
+
+### **Cel**
+
+Rozszerzenie możliwości Agenta AI poprzez stworzenie drugiego narzędzia – **`show_tasks`** – które pobiera i zwraca listę wszystkich zadań użytkownika z aplikacji Todoist, w odpowiedzi na jego zapytanie.
+
+### **1. Implementacja Narzędzia `show_tasks`**
+
+Dodano nową funkcję opatrzoną dekoratorem `@tool` i szczegółowym `docstring`, który instruuje agenta, kiedy ma jej użyć:
+
+* **Definicja Funkcji:**
+
+    ```python
+    @tool
+    def show_tasks():
+        """Pokaż wszystkie zadania z Todoist. Użyj tego narzędzia, gdy użytkownik chce zobaczyć swoje zadania."""
+        # ... kod logiki pobierania zadań ...
+    ```
+
+* **Rejestracja:** Funkcja została dodana do listy narzędzi (`tools`), aby Agent Executor mógł ją rozpoznać:
+
+    ```python
+    tools = [add_task, show_tasks]
+    ```
+
+### **2. Logika Pobierania Danych z Todoist API**
+
+Kod wewnątrz funkcji `show_tasks` został zaimplementowany w celu interakcji z API Todoist:
+
+1. **Pobieranie Zadań:** Użyto metody `get_tasks()` na obiekcie Todoist API, która zwraca listę zadań.
+
+    ```python
+    tasks_paginator = todoist.tasks.get_tasks()
+    ```
+
+2. **Przetwarzanie Danych:** Wynik z API to lista obiektów `Task`. Agent AI wymaga, aby funkcja zwracała czytelne dane wyjściowe (listę stringów), więc konieczne było iterowanie i ekstrakcja:
+      * Utworzono pustą listę `tasks = []`.
+      * Przeiterowano przez zadania:
+
+        ```python
+        for task_list in tasks_paginator: # Paginator może mieć wiele list
+            for task_item in task_list:
+                tasks.append(task_item.content) # Ekstrakcja tylko treści (tytułu) zadania
+        ```
+
+3. **Zwracanie Wyniku:** Funkcja zwróciła finalną listę tytułów zadań: `return tasks`.
+
+### **3. Ulepszenie Monitu Systemowego (System Prompt)**
+
+Agent początkowo mógł mieć problemy z formatowaniem odpowiedzi lub pytać użytkownika o potwierdzenie. Aby poprawić jego zachowanie, ulepszono instrukcje systemowe:
+
+* **Kontekst:** Monit został zmieniony na wielowierszowy ciąg znaków (potrójne cudzysłowy).
+* **Instrukcja dla AI:** Wyraźnie poinformowano Agenta, że może **"pomóc użytkownikowi pokazać istniejące zadania"** i poproszono go, aby **"wydrukował je w formacie listy wypunktowanej"**.
+
+### **Podsumowanie Działania**
+
+Agent AI jest teraz **dwufunkcyjny**:
+
+1. **Dodawanie Zadań:** Używa narzędzia `add_task` do tworzenia zadań w Todoist.
+2. **Wyświetlanie Zadań:** Używa narzędzia `show_tasks` do pobierania wszystkich zadań (w tym z projektów) i prezentowania ich użytkownikowi w przejrzystej, wypunktowanej liście.

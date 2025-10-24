@@ -62,11 +62,72 @@ def get_tasks() -> str:
     return all_tasks
 
 
-# edycja zadania po nazwie
+@tool
+def edit_task(
+    task_id_or_content: str, new_content: str = None, new_description: str = None
+) -> str:
+    """
+    Edytuje istniejące zadanie. Użyj tego, gdy użytkownik chce zmodyfikować zadanie.
+    Parametry:
+    - task_id: ID zadania do edycji (może być nazwą zadania lub ID)
+    - new_content: nowa treść zadania (opcjonalne)
+    - new_description: nowy opis zadania (opcjonalne)
+    """
+    try:
+        # Pobierz wszystkie zadania, aby znaleźć zadanie po nazwie lub ID
+        all_tasks = [task for page in api.get_tasks() for task in page]
+
+        # Szukaj zadania po ID lub nazwie
+        task_to_edit = None
+        for task in all_tasks:
+            if task.id == task_id_or_content or task.content == task_id_or_content:
+                task_to_edit = task
+                break
+
+        if not task_to_edit:
+            return f"Nie znaleziono zadania o ID lub nazwie: {task_id_or_content}"
+
+        # Przygotuj parametry do aktualizacji
+        update_data = {}
+        if new_content:
+            update_data["content"] = new_content
+        if (
+            new_description is not None
+        ):  # Pozwala na usunięcie opisu (ustawienie na None)
+            update_data["description"] = new_description
+
+        if not update_data:
+            return "Brak zmian do wprowadzenia. Podaj nową treść lub opis."
+
+        # Aktualizuj zadanie
+        api.update_task(task_to_edit.id, **update_data)
+
+        return f"Zadanie '{task_to_edit.content}' zostało pomyślnie zaktualizowane."
+
+    except Exception as e:
+        return f"Błąd podczas edycji zadania: {str(e)}"
+
+
+@tool
+def complete_task(task_id: str) -> str:
+    """Oznacza zadanie jako ukończone. Użyj tego narzędzia, gdy użytkownik chce oznaczyć zadanie jako ukończone."""
+
+    all_tasks = [task for page in api.get_tasks() for task in page]
+    for task in all_tasks:
+        if task.id == task_id or task.content == task_id:
+            task_to_complete = task
+            break
+
+    if not task_to_complete:
+        return f"Nie znaleziono zadania o ID lub nazwie: {task.content}"
+
+    api.complete_task(task_to_complete.id)
+    # return f"Zadanie {task_to_complete.content} zostało oznaczone jako ukończone."
+    return task_to_complete
 
 
 # Lista wszystkich narzędzi dostępnych dla agenta
-tools = [add_task, get_tasks, edit_task]
+tools = [add_task, get_tasks, edit_task, complete_task]
 
 
 # Prompt systemowy - definiuje rolę i zachowanie AI
@@ -88,12 +149,6 @@ agent = create_agent(
     system_prompt=system_prompt,  # Prompt systemowy definiujący zachowanie
 )
 
-
-# invoke() uruchamia agenta z danymi wejściowymi
-# Nowe API wymaga słownika z kluczem "messages" zawierającym listę wiadomości
-# response = agent.invoke({"messages": [("user", user_prompt)]})
-# print("\n=== ODPOWIEDŹ AGENTA ===")
-# print(response["messages"][-1].content)
 
 # Inicjalizuj listę do przechowywania historii
 conversation_history = []
@@ -119,8 +174,5 @@ while True:
     conversation_history.append(ai_message)
 
     print(f"🤖 {ai_message.content}")
-
-    # print("=== HISTORIA ===")
-    # print(conversation_history)
 
     # code.interact(local=locals())
