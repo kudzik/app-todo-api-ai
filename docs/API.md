@@ -113,7 +113,100 @@ add_task(
 **Wejście:** "Dodaj zadanie: 'Przygotować raport' z opisem 'Miesięczny raport sprzedaży'"
 **Wyjście:** "Zadanie Przygotować raport dodane"
 
-### 2. Rozszerzanie Narzędzi
+### 2. `edit_task` - Edycja Zadań
+
+#### Sygnatura Funkcji
+
+```python
+@tool
+def edit_task(task_id_or_content: str, new_content: str = None, new_description: str = None) -> str:
+    """Edytuje istniejące zadanie. Użyj tego, gdy użytkownik chce zmodyfikować zadanie."""
+```
+
+#### Parametry
+
+| Parametr | Typ | Opis | Wymagany | Domyślna |
+|----------|-----|------|----------|----------|
+| `task_id_or_content` | `str` | ID zadania lub nazwa zadania do edycji | ✅ | - |
+| `new_content` | `str` | Nowa treść zadania | ❌ | `None` |
+| `new_description` | `str` | Nowy opis zadania | ❌ | `None` |
+
+#### Przykłady Użycia
+
+```python
+# Edycja treści zadania
+edit_task("kupić mleko", "kupić 2 litry mleka")
+
+# Edycja opisu zadania
+edit_task("kupić mleko", new_description="Pamiętaj o mleku 3,2%")
+
+# Edycja treści i opisu
+edit_task("kupić mleko", "kupić 2 litry mleka", "Pamiętaj o mleku 3,2%")
+```
+
+#### Odpowiedzi AI
+
+**Wejście:** "Edytuj zadanie 'kupić mleko' na 'kupić 2 litry mleka'"
+**Wyjście:** "Zadanie 'kupić mleko' zostało pomyślnie zaktualizowane."
+
+### 3. `complete_task` - Oznaczanie jako Ukończone
+
+#### Sygnatura Funkcji
+
+```python
+@tool
+def complete_task(task_id: str) -> str:
+    """Oznacza zadanie jako ukończone. Użyj tego narzędzia, gdy użytkownik chce oznaczyć zadanie jako ukończone."""
+```
+
+#### Parametry
+
+| Parametr | Typ | Opis | Wymagany | Domyślna |
+|----------|-----|------|----------|----------|
+| `task_id` | `str` | ID zadania lub nazwa zadania do oznaczenia jako ukończone | ✅ | - |
+
+#### Przykłady Użycia
+
+```python
+# Oznaczenie zadania jako ukończone
+complete_task("kupić mleko")
+
+# Oznaczenie zadania po ID
+complete_task("1234567890")
+```
+
+#### Odpowiedzi AI
+
+**Wejście:** "Oznacz zadanie 'kupić mleko' jako ukończone"
+**Wyjście:** "Zadanie 'kupić mleko' zostało oznaczone jako ukończone."
+
+### 4. `get_tasks` - Pobieranie Listy Zadań
+
+#### Sygnatura Funkcji
+
+```python
+@tool
+def get_tasks() -> str:
+    """Pobiera i zwraca listę wszystkich zadań użytkownika."""
+```
+
+#### Parametry
+
+Brak parametrów - funkcja pobiera wszystkie zadania.
+
+#### Przykłady Użycia
+
+```python
+# Pobranie wszystkich zadań
+tasks = get_tasks()
+```
+
+#### Odpowiedzi AI
+
+**Wejście:** "Pokaż moje zadania"
+**Wyjście:** [Lista wszystkich zadań z Todoist]
+
+### 5. Rozszerzanie Narzędzi
 
 #### Przykład: Pobieranie Zadań
 

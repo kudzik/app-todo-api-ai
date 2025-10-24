@@ -5,6 +5,9 @@ Inteligentny asystent do zarządzania zadaniami wykorzystujący Google Gemini AI
 ## 🚀 Funkcje
 
 - **Inteligentne dodawanie zadań** - AI rozumie naturalny język i tworzy zadania
+- **Edycja zadań** - możliwość modyfikacji treści i opisu istniejących zadań
+- **Oznaczanie jako ukończone** - inteligentne oznaczanie zadań jako wykonane
+- **Pobieranie listy zadań** - wyświetlanie wszystkich zadań użytkownika
 - **Integracja z Todoist** - bezpośrednie synchronizowanie z Twoim kontem Todoist
 - **Google Gemini AI** - zaawansowane przetwarzanie języka naturalnego
 - **LangChain 1.0** - nowoczesne narzędzia do budowania aplikacji AI
@@ -79,14 +82,37 @@ python main.py
 
 ### Podstawowe dodawanie zadań
 
-```python
-user_prompt = "Dodaj zadanie: 'kupić mleko'"
+```
+💬 Twoja wiadomość: Dodaj zadanie: 'kupić mleko'
+🤖 Zadanie kupić mleko dodane
 ```
 
 ### Zadania z opisem
 
-```python
-user_prompt = "Dodaj zadanie: 'Przygotować prezentację' z opisem 'Prezentacja dla zespołu o nowych funkcjach'"
+```
+💬 Twoja wiadomość: Dodaj zadanie: 'Przygotować prezentację' z opisem 'Prezentacja dla zespołu o nowych funkcjach'
+🤖 Zadanie Przygotować prezentację dodane
+```
+
+### Edycja zadań
+
+```
+💬 Twoja wiadomość: Edytuj zadanie 'kupić mleko' na 'kupić 2 litry mleka'
+🤖 Zadanie 'kupić mleko' zostało pomyślnie zaktualizowane.
+```
+
+### Oznaczanie jako ukończone
+
+```
+💬 Twoja wiadomość: Oznacz zadanie 'kupić mleko' jako ukończone
+🤖 Zadanie 'kupić mleko' zostało oznaczone jako ukończone.
+```
+
+### Pobieranie listy zadań
+
+```
+💬 Twoja wiadomość: Pokaż moje zadania
+🤖 [Lista wszystkich zadań z Todoist]
 ```
 
 ## 🏗️ Architektura
@@ -200,6 +226,13 @@ Jeśli masz pytania lub problemy:
 3. Utwórz issue w repozytorium
 
 ## 🔄 Historia wersji
+
+### v1.1.0
+
+- ✅ Dodana funkcja edycji zadań
+- ✅ Dodana funkcja oznaczania zadań jako ukończone
+- ✅ Ulepszone komentarze w kodzie
+- ✅ Zaktualizowana dokumentacja
 
 ### v1.0.0
 

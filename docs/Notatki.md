@@ -87,7 +87,7 @@ Utworzono plik **`.env`** w katalogu głównym projektu, aby bezpiecznie przecho
 4. Dodano klucz do pliku `.env` w formacie:
 
 ```text
-TODOIST_API_KEY=<skopiowany klucz>
+TODO_API_KEY=<skopiowany klucz>
 ```
 
 *(Uwaga: bez spacji i cudzysłowów wokół wartości klucza).*
@@ -146,14 +146,14 @@ Użyto modułu `os` do odczytu zmiennych środowiskowych po ich załadowaniu.
 * **Pobranie Klucza Todoist:**
 
     ```python
-    todoist_api_key = os.getenv("TODOIST_API_KEY")
+    TODO_API_KEY = os.getenv("TODO_API_KEY")
     ```
 
     *Klucz ten jest niezbędny, aby nasz program (`main.py`) mógł komunikować się z aplikacją Todoist za pomocą API i zarządzać zadaniami (np. dodawać je).*
 * **Pobranie Klucza Gemini:**
 
     ```python
-    gemini_api_key = os.getenv("GEMINI_API_KEY")
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
     ```
 
 #### 4\. Weryfikacja
@@ -196,7 +196,7 @@ Zainicjowano model **Gemini-2.5-flash** z ustawieniami dostosowanymi do aplikacj
 # Inicjalizacja modelu
 llm = ChatGoogleGenerativeAI(
     model="gemini-2.5-flash",
-    google_api_key=gemini_api_key, # Załadowany z .env
+    api_key=GEMINI_API_KEY, # Załadowany z .env
     temperature=0.3 # Niski poziom kreatywności (deterministyczny, dobry dla zadań)
 )
 ```
@@ -339,13 +339,13 @@ Przejście od prostego drukowania tekstu w funkcji `add_task` do rzeczywistego *
     from todoist_api_python.api import TodoistAPI
 
     # Inicjalizacja klienta Todoist API
-    todoist = TodoistAPI(todoist_api_key) 
+    api = TodoistAPI(TODO_API_KEY) 
     ```
 
-3. **Wykonywanie Zadania:** Wewnątrz funkcji `add_task` użyto metody `tasks.add()`:
+3. **Wykonywanie Zadania:** Wewnątrz funkcji `add_task` użyto metody `add_task()`:
 
     ```python
-    todoist.tasks.add(content=task, description=desc) 
+    api.add_task(content=task, description=description) 
     ```
 
     *Dzięki temu, każde wywołanie narzędzia przez Agenta skutkuje dodaniem zadania do skrzynki odbiorczej użytkownika w Todoist.*
@@ -480,7 +480,178 @@ Agent początkowo mógł mieć problemy z formatowaniem odpowiedzi lub pytać u�
 
 ### **Podsumowanie Działania**
 
-Agent AI jest teraz **dwufunkcyjny**:
+Agent AI jest teraz **wielofunkcyjny**:
 
 1. **Dodawanie Zadań:** Używa narzędzia `add_task` do tworzenia zadań w Todoist.
-2. **Wyświetlanie Zadań:** Używa narzędzia `show_tasks` do pobierania wszystkich zadań (w tym z projektów) i prezentowania ich użytkownikowi w przejrzystej, wypunktowanej liście.
+2. **Wyświetlanie Zadań:** Używa narzędzia `get_tasks` do pobierania wszystkich zadań (w tym z projektów) i prezentowania ich użytkownikowi w przejrzystej, wypunktowanej liście.
+3. **Edycja Zadań:** Używa narzędzia `edit_task` do modyfikacji treści i opisu istniejących zadań.
+4. **Oznaczanie jako Ukończone:** Używa narzędzia `complete_task` do oznaczania zadań jako wykonane.
+
+---
+
+## 📝 Nowoczesne API LangChain 1.0
+
+### **Przejście na LangChain 1.0**
+
+Aplikacja została zaktualizowana do najnowszej wersji LangChain 1.0, która wprowadza nowe API:
+
+#### **Nowe Importy i Funkcje**
+
+```python
+# Nowe API agentów w LangChain 1.0
+from langchain.agents import create_agent  # Zastępuje AgentExecutor
+from langchain.tools import tool  # Dekorator do definiowania narzędzi
+from langchain_core.messages import HumanMessage  # Wiadomości użytkownika
+```
+
+#### **Nowa Struktura Agenta**
+
+Zamiast starego `AgentExecutor`, używa się nowej funkcji `create_agent`:
+
+```python
+# Tworzenie agenta z nowym API
+agent = create_agent(
+    model=llm,                    # Model Google Gemini
+    tools=tools,                 # Lista narzędzi
+    system_prompt=system_prompt  # Prompt systemowy
+)
+```
+
+#### **Nowa Pętla Konwersacji**
+
+Implementacja ciągłej konwersacji z historią:
+
+```python
+# Inicjalizacja historii konwersacji
+conversation_history = []
+
+while True:
+    user_input = input("\n💬 Twoja wiadomość: ").strip()
+    
+    # Dodanie wiadomości użytkownika do historii
+    conversation_history.append(HumanMessage(content=user_input))
+    
+    # Wywołanie agenta z pełną historią
+    response = agent.invoke({"messages": conversation_history})
+    
+    # Pobranie odpowiedzi AI
+    ai_message = response["messages"][-1]
+    
+    # Dodanie odpowiedzi do historii
+    conversation_history.append(ai_message)
+    
+    print(f"🤖 {ai_message.content}")
+```
+
+---
+
+## 📝 Rozszerzone Funkcjonalności
+
+### **Nowe Narzędzia (Tools)**
+
+#### 1. **`edit_task` - Edycja Zadań**
+
+```python
+@tool
+def edit_task(task_id_or_content: str, new_content: str = None, new_description: str = None) -> str:
+    """
+    Edytuje istniejące zadanie. Użyj tego, gdy użytkownik chce zmodyfikować zadanie.
+    Parametry:
+    - task_id_or_content: ID zadania lub nazwa zadania do edycji
+    - new_content: nowa treść zadania (opcjonalne)
+    - new_description: nowy opis zadania (opcjonalne)
+    """
+```
+
+**Przykłady użycia:**
+
+* "Edytuj zadanie 'kupić mleko' na 'kupić 2 litry mleka'"
+* "Zmień opis zadania 'kupić mleko' na 'Pamiętaj o mleku 3,2%'"
+
+#### 2. **`complete_task` - Oznaczanie jako Ukończone**
+
+```python
+@tool
+def complete_task(task_id: str) -> str:
+    """
+    Oznacza zadanie jako ukończone. Użyj tego narzędzia, gdy użytkownik chce oznaczyć zadanie jako ukończone.
+    Parametry:
+    - task_id: ID zadania lub nazwa zadania do oznaczenia jako ukończone
+    """
+```
+
+**Przykłady użycia:**
+
+* "Oznacz zadanie 'kupić mleko' jako ukończone"
+* "Zakończ zadanie o ID 1234567890"
+
+#### 3. **`get_tasks` - Pobieranie Listy Zadań**
+
+```python
+@tool
+def get_tasks() -> str:
+    """
+    Pobiera i zwraca listę wszystkich zadań użytkownika.
+    Użyj tego narzędzia, gdy użytkownik chce pobrać lub zobaczyć swoją listę zadań.
+    """
+```
+
+**Przykłady użycia:**
+
+* "Pokaż moje zadania"
+* "Jakie mam zadania?"
+* "Lista zadań"
+
+### **Aktualna Lista Narzędzi**
+
+```python
+# Lista wszystkich narzędzi dostępnych dla agenta
+tools = [add_task, get_tasks, edit_task, complete_task]
+```
+
+---
+
+## 📝 Ulepszenia Kodu i Dokumentacji
+
+### **Szczegółowe Komentarze**
+
+Kod został wzbogacony o szczegółowe komentarze dla początkujących programistów:
+
+* **Sekcje kodu** - podzielono na logiczne sekcje z nagłówkami
+* **Komentarze inline** - wyjaśniono każdą ważną część kodu
+* **Dokumentacja funkcji** - rozszerzono docstringi z przykładami użycia
+* **Opis parametrów** - dodano szczegółowe opisy wszystkich parametrów
+
+### **Zaktualizowana Dokumentacja**
+
+* **README.md** - dodano nowe funkcje i przykłady użycia
+* **docs/API.md** - rozszerzono o dokumentację nowych funkcji
+* **Historia wersji** - zaktualizowano do v1.1.0
+
+### **Obsługa Błędów**
+
+Wszystkie nowe funkcje zawierają obsługę błędów z try-catch:
+
+```python
+try:
+    # Logika funkcji
+    return "Sukces"
+except Exception as e:
+    return f"Błąd: {str(e)}"
+```
+
+---
+
+## 📝 Podsumowanie Aktualnego Stanu
+
+Aplikacja TODO API z AI jest teraz w pełni funkcjonalna z następującymi możliwościami:
+
+1. **Inteligentne dodawanie zadań** - AI rozumie naturalny język
+2. **Edycja zadań** - możliwość modyfikacji treści i opisu
+3. **Oznaczanie jako ukończone** - inteligentne oznaczanie zadań
+4. **Pobieranie listy zadań** - wyświetlanie wszystkich zadań
+5. **Nowoczesne API LangChain 1.0** - najnowsze technologie AI
+6. **Szczegółowa dokumentacja** - kompletne komentarze i przykłady
+7. **Obsługa błędów** - bezpieczne działanie aplikacji
+
+Aplikacja jest gotowa do użycia i dalszego rozwoju!
