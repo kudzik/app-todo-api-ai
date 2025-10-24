@@ -6,12 +6,14 @@
 
 import os
 
+# import code
 # Biblioteka do ładowania zmiennych środowiskowych z pliku .env
 from dotenv import load_dotenv
 
 # Import nowego API agentów z LangChain 1.0
 from langchain.agents import create_agent  # Nowa funkcja do tworzenia agentów
 from langchain.tools import tool  # Dekorator do definiowania narzędzi (tools)
+from langchain_core.messages import HumanMessage
 
 # Import komponentów LangChain do budowania łańcuchów AI
 from langchain_google_genai import ChatGoogleGenerativeAI  # Integracja z Google Gemini
@@ -50,8 +52,21 @@ def add_task(task: str, description: str = None) -> None:
     print(f"Zadanie {task} dodane")
 
 
+@tool
+def get_tasks() -> str:
+    """Użyj tego narzędzia, gdy użytkownik chce pobrać lub zobaczyć swoją listę zadań."""
+
+    # print(all_tasks)
+
+    all_tasks = [task for page in api.get_tasks() for task in page]
+    return all_tasks
+
+
+# edycja zadania po nazwie
+
+
 # Lista wszystkich narzędzi dostępnych dla agenta
-tools = [add_task]
+tools = [add_task, get_tasks, edit_task]
 
 
 # Prompt systemowy - definiuje rolę i zachowanie AI
@@ -76,6 +91,36 @@ agent = create_agent(
 
 # invoke() uruchamia agenta z danymi wejściowymi
 # Nowe API wymaga słownika z kluczem "messages" zawierającym listę wiadomości
-response = agent.invoke({"messages": [("user", user_prompt)]})
-print("\n=== ODPOWIEDŹ AGENTA ===")
-print(response["messages"][-1].content)
+# response = agent.invoke({"messages": [("user", user_prompt)]})
+# print("\n=== ODPOWIEDŹ AGENTA ===")
+# print(response["messages"][-1].content)
+
+# Inicjalizuj listę do przechowywania historii
+conversation_history = []
+
+while True:
+    user_input = input("\n💬 Twoja wiadomość: ").strip()
+    if user_input.lower() in ["exit", "quit", "wyjście"]:
+        print("👋 Do widzenia!")
+        break
+    if not user_input:
+        continue
+
+    # Dodaj wiadomość użytkownika do historii
+    conversation_history.append(HumanMessage(content=user_input))
+
+    # Wyślij całą historię do agenta
+    response = agent.invoke({"messages": conversation_history})
+
+    # Pobierz ostatnią wiadomość agenta
+    ai_message = response["messages"][-1]
+
+    # Dodaj odpowiedź do historii
+    conversation_history.append(ai_message)
+
+    print(f"🤖 {ai_message.content}")
+
+    # print("=== HISTORIA ===")
+    # print(conversation_history)
+
+    # code.interact(local=locals())

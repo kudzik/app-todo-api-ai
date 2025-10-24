@@ -373,3 +373,49 @@ Kluczowym elementem było dostosowanie funkcji narzędzia (`@tool`) do obsługi 
     Dzięki `description=None`, jeśli użytkownik nie wspomni o opisie w zapytaniu, Agent AI **nie będzie próbował go zgadywać**, a Todoist otrzyma puste pole opisu, zgodnie z intencją użytkownika.
 
 ---
+
+## 📝 Uruchomienie Dynamicznej Konwersacji z Historią (Pętla `while`)
+
+---
+
+### **Dwa Główne Problemy i Ich Rozwiązanie**
+
+W tej części rozwiążemy dwa kluczowe problemy, które uniemożliwiały agentowi płynną i ciągłą interakcję:
+
+#### 1\. Statyczne Dane Wejściowe Użytkownika (Hardcoded Input)
+
+* **Problem:** Zapytanie użytkownika było zakodowane na stałe (`user_input = "..."`), co wymagało edycji kodu po każdym użyciu.
+* **Rozwiązanie:** Zastąpienie stałego ciągu znaków funkcją **`input()`**, która dynamicznie pobiera dane wejściowe z terminala.
+
+#### 2\. Brak Historii Rozmowy (Statyczna Komunikacja)
+
+* **Problem:** Agent nie pamiętał poprzednich wiadomości i nie potrafił odpowiadać na pytania kontekstowe (np. po zapytaniu "Czym jest banan?" nie wiedział, do czego odnosi się kolejne pytanie "Jaki jest jego kolor?").
+* **Rozwiązanie:** Wdrożenie **mechanizmu historii konwersacji** przy użyciu pętli `while True` oraz dedykowanych klas LangChain.
+
+---
+
+### **Implementacja Ciągłej Konwersacji i Historii**
+
+#### 1\. Pętla Główna i Dynamiczne Wywołanie
+
+* Cały proces interakcji (pobieranie danych, generowanie odpowiedzi) został umieszczony w **nieskończonej pętli `while True`**, aby program działał nieprzerwanie, aż do ręcznego zatrzymania.
+* Zmienna `user_input` została zastąpiona **symbolem zastępczym** `{input}` w szablonie monitu (`ChatPromptTemplate.from_messages`), co pozwala LangChain na dynamiczne wstrzykiwanie aktualnych danych.
+
+#### 2\. Zarządzanie Historią (`history`)
+
+* Utworzono pustą listę **`history = []`**, która przechowuje przebieg konwersacji.
+* W każdej iteracji pętli `while`:
+  * Dodano wiadomość użytkownika: **`history.append(HumanMessage(content=user_input))`**
+  * Dodano odpowiedź AI: **`history.append(AIMessage(content=response['output']))`**
+  * Użyto specjalnych klas LangChain: **`HumanMessage`** i **`AIMessage`** (zaimportowane z `langchain_core.messages`) do formatowania wiadomości.
+
+#### 3\. Wstrzykiwanie Historii do Agenta
+
+Aby agent mógł korzystać z historii, lista `history` musiała zostać włączona zarówno do szablonu monitu, jak i do wywołania agenta:
+
+* **Modyfikacja Monitu:** Dodano symbol zastępczy **`{history}`** do szablonu monitu (obok monitu systemowego i wejścia użytkownika) przy użyciu klucza `"placeholder"`.
+* **Wywołanie Agenta:** Przy wywoływaniu `agent_executor.invoke()`, przekazano listę historii jako część słownika wejściowego:
+
+    ```python
+    response = agent_executor.invoke({"input": user_input, "history": history})
+    ```
