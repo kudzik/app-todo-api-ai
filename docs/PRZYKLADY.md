@@ -13,7 +13,7 @@ user_prompt = "Dodaj zadanie: 'kupić mleko'"
 
 **Oczekiwany wynik:**
 
-```
+```text
 === ODPOWIEDŹ AGENTA ===
 Zadanie kupić mleko dodane
 ```
@@ -26,7 +26,7 @@ user_prompt = "Dodaj zadanie: 'Przygotować prezentację' z opisem 'Prezentacja 
 
 **Oczekiwany wynik:**
 
-```
+```text
 === ODPOWIEDŹ AGENTA ===
 Zadanie Przygotować prezentację dodane
 ```

@@ -255,7 +255,7 @@ python main.py
 
 ## 📁 Struktura Projektu Po Instalacji
 
-```
+```text
 app-todo-api-ai/
 ├── .venv/                 # Środowisko wirtualne Python
 ├── .env                   # Twoje klucze API (NIE commituj!)

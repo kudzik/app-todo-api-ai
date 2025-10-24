@@ -6,7 +6,7 @@ Dokumentacja techniczna dla deweloperów chcących rozszerzyć lub zmodyfikować
 
 ### Struktura Projektu
 
-```
+```text
 app-todo-api-ai/
 ├── main.py                 # Główny plik aplikacji
 ├── requirements.txt        # Zależności Python

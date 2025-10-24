@@ -82,35 +82,35 @@ python main.py
 
 ### Podstawowe dodawanie zadań
 
-```
+```text
 💬 Twoja wiadomość: Dodaj zadanie: 'kupić mleko'
 🤖 Zadanie kupić mleko dodane
 ```
 
 ### Zadania z opisem
 
-```
+```text
 💬 Twoja wiadomość: Dodaj zadanie: 'Przygotować prezentację' z opisem 'Prezentacja dla zespołu o nowych funkcjach'
 🤖 Zadanie Przygotować prezentację dodane
 ```
 
 ### Edycja zadań
 
-```
+```text
 💬 Twoja wiadomość: Edytuj zadanie 'kupić mleko' na 'kupić 2 litry mleka'
 🤖 Zadanie 'kupić mleko' zostało pomyślnie zaktualizowane.
 ```
 
 ### Oznaczanie jako ukończone
 
-```
+```text
 💬 Twoja wiadomość: Oznacz zadanie 'kupić mleko' jako ukończone
 🤖 Zadanie 'kupić mleko' zostało oznaczone jako ukończone.
 ```
 
 ### Pobieranie listy zadań
 
-```
+```text
 💬 Twoja wiadomość: Pokaż moje zadania
 🤖 [Lista wszystkich zadań z Todoist]
 ```
@@ -126,7 +126,7 @@ python main.py
 
 ### Struktura projektu
 
-```
+```text
 app-todo-api-ai/
 ├── main.py              # Główny plik aplikacji
 ├── requirements.txt     # Zależności Python
