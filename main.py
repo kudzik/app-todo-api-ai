@@ -15,6 +15,7 @@ from langchain.tools import tool  # Dekorator do definiowania narzędzi (tools)
 
 # Import komponentów LangChain do budowania łańcuchów AI
 from langchain_google_genai import ChatGoogleGenerativeAI  # Integracja z Google Gemini
+from todoist_api_python.api import TodoistAPI
 
 load_dotenv()
 
@@ -28,6 +29,8 @@ if not TODO_API_KEY:
 if not GEMINI_API_KEY:
     raise ValueError("Brak zmiennej środowiskowej: GEMINI_API_KEY")
 
+api = TodoistAPI(TODO_API_KEY)
+
 llm = ChatGoogleGenerativeAI(
     model="gemini-2.5-flash", api_key=GEMINI_API_KEY, temperature=0.3
 )
@@ -35,10 +38,15 @@ llm = ChatGoogleGenerativeAI(
 
 # Dekorator @tool tworzy narzędzie, które agent może używać
 # Docstring funkcji staje się opisem dla AI - dzięki temu wie kiedy użyć narzędzia
+
+
 @tool
-def add_task(task: str) -> None:
+# model sam podaje argumenty do funkcji, domysla się po user prompt jaka będzie wartość argumentu task
+def add_task(task: str, description: str = None) -> None:
     """Dodaje nowe zadanie do listy zadań użytkownika. Użyj tego, gdy użytkownik chce dodać lub utworzyć zadanie."""
-    print(f"Dodaję zadanie: {task}")
+    # print("Wykonuję funkcję add_task")
+    # print(f"Dodaję zadanie: {task}")
+    task = api.add_task(content=task, description=description)
     print(f"Zadanie {task} dodane")
 
 
@@ -49,8 +57,9 @@ tools = [add_task]
 # Prompt systemowy - definiuje rolę i zachowanie AI
 system_prompt = "Jesteś pomocnym asystentem, który może odpowiadać na pytania i pomagać w wykonywaniu zadań."
 # Prompt użytkownika - pytanie które zadajemy AI
+
 # user_prompt = "Dodaj zadanie: 'Zrobić zakupy'"
-user_prompt = "Usuń zadanie: 'Zrobić zakupy'"
+user_prompt = "Dodaj zadanie: 'kupić mleko'"
 
 
 # create_agent() to nowa funkcja w LangChain 1.0, która zastępuje AgentExecutor

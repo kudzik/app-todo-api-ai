@@ -286,3 +286,90 @@ Zamiast standardowego łańcucha (`chain = prompt | llm | parser`), użyto kompo
   * **Zapytanie niezwiązane z narzędziem** (np. *„Jaki jest sens życia?”*): Agent odmówił wykonania funkcji i zamiast tego udzielił odpowiedzi werbalnej (np. *„Nie mogę odpowiedzieć na to pytanie”*), dowodząc, że jest **wyspecjalizowany** i wykonuje funkcje tylko w określonej domenie.
 
 ---
+
+## 📝 Przekazywanie Argumentów do Narzędzi 🛠️
+
+---
+
+### **Cel**
+
+Umożliwienie Agentowi AI inteligentnego **wyodrębniania kluczowych informacji** (argumentów, np. treść zadania) z zapytania użytkownika i **przekazywania ich** do odpowiedniej funkcji Pythona (narzędzia).
+
+### **Implementacja Argumentu**
+
+1. **Modyfikacja Funkcji:** Funkcja narzędzia (`add_task`) została zmodyfikowana, aby przyjmowała argument.
+
+    ```python
+    @tool
+    def add_task(task): # Dodano argument 'task'
+        """Dodaje nowe zadanie do listy zadań użytkownika..."""
+        print("Edycja zadania...")
+        print(f"Zadanie: {task}") # Wyświetlenie przekazanego argumentu
+        print("Dodane.")
+    ```
+
+2. **Działanie Agenta:**
+
+      * **Zapytanie Użytkownika:** Użytkownik wprowadza: *"Dodaj zadanie kupić mleko."*
+      * **Rozumowanie LLM:** Agent (LLM) analizuje zapytanie i na podstawie **docstring** funkcji `add_task` rozumie, że powinien wywołać to narzędzie.
+      * **Ekstrakcja Argumentu:** LLM jest wystarczająco **inteligentny**, aby wyodrębnić samą treść zadania (*"kupić mleko"*) z całego zdania.
+      * **Wywołanie:** Agent wywołuje funkcję, przekazując wyodrębniony tekst jako wartość argumentu `task`.
+
+### **Rezultat i Kolejny Krok**
+
+* Agent z powodzeniem wykonał funkcję, drukując wyodrębniony argument (np. *"kupić mleko"*).
+* Demonstracja ta potwierdziła, że agent jest w stanie **obsługiwać dynamiczne dane wejściowe** i przygotowała grunt pod wysłanie tego argumentu do rzeczywistego API Todoist.
+
+---
+
+## 📝 Implementacja Funkcjonalności Todoist API 🚀
+
+---
+
+### **Cel**
+
+Przejście od prostego drukowania tekstu w funkcji `add_task` do rzeczywistego **dodawania zadań do aplikacji Todoist** za pośrednictwem jej API, z jednoczesnym inteligentnym zarządzaniem argumentami przez Agenta AI.
+
+### **Integracja z API Todoist**
+
+1. **Biblioteka:** Wykorzystano bibliotekę **`todoist-api-python`**.
+2. **Inicjalizacja:** Obiekt API został zainicjalizowany za pomocą klucza załadowanego z pliku `.env`:
+
+    ```python
+    from todoist_api_python.api import TodoistAPI
+
+    # Inicjalizacja klienta Todoist API
+    todoist = TodoistAPI(todoist_api_key) 
+    ```
+
+3. **Wykonywanie Zadania:** Wewnątrz funkcji `add_task` użyto metody `tasks.add()`:
+
+    ```python
+    todoist.tasks.add(content=task, description=desc) 
+    ```
+
+    *Dzięki temu, każde wywołanie narzędzia przez Agenta skutkuje dodaniem zadania do skrzynki odbiorczej użytkownika w Todoist.*
+
+---
+
+### **Obsługa Argumentów i Bezpieczeństwo Funkcji**
+
+Kluczowym elementem było dostosowanie funkcji narzędzia (`@tool`) do obsługi dynamicznych argumentów, w tym opcjonalnych pól, takich jak opis.
+
+#### **Wymuszanie Opcjonalności Argumentów**
+
+* **Argument `task` (tytuł zadania):** Agent AI inteligentnie wyodrębnia ten kluczowy ciąg znaków z zapytania użytkownika i przekazuje go jako argument.
+* **Argument `description` (opis):** Aby uniknąć błędów i niepożądanego zachowania LLM, argumenty, które nie są obowiązkowe, muszą mieć **wartość domyślną**.
+  * **Problem:** Jeśli argument (`description`) jest w funkcji i **nie ma wartości domyślnej**, a użytkownik nie wspomniał o opisie, LLM próbuje go **zgadnąć** i wypełnić.
+  * **Rozwiązanie:** Ustawienie wartości domyślnej na `None`.
+    <!-- end list -->
+    ```python
+    @tool
+    def add_task(task, description=None): # Ustawienie wartości domyślnej na None
+        """..."""
+        # ... kod API ...
+    ```
+
+    Dzięki `description=None`, jeśli użytkownik nie wspomni o opisie w zapytaniu, Agent AI **nie będzie próbował go zgadywać**, a Todoist otrzyma puste pole opisu, zgodnie z intencją użytkownika.
+
+---
